@@ -1,62 +1,122 @@
-# Tiny Call Sheet
+# 🎬 Tiny Call Sheet
 
-A local-first call sheet builder for film shoots. Cast and crew open one link on a phone at 5:00 AM and see where to be and when. No backend, no sign-in, no API keys.
+**A simple call sheet builder for film shoots.** Cast and crew open one link on their phone at 5:00 AM and instantly see **where to be and when**.
 
-Built from the *Tiny Call Sheet App — Product & System Architecture Blueprint*.
+No sign-in. No backend. Everything runs in your browser.
 
-## Setup
+🔗 **Live demo:** https://your-app.vercel.app
+
+---
+
+## ✨ Features
+
+| | |
+|---|---|
+| 📅 **Shoot day header** | Title, date, location (tap to open Google Maps) and a bold **GENERAL CALL** time |
+| 🎞️ **Scenes** | Add, edit and delete scenes. They always sort by time, even if you enter them out of order |
+| 📋 **Paste scene list** | Paste lines from an email or chat and import them in one click, with a live preview |
+| 🎭 **Cast call times** | Add each actor's call time. Anyone different from General Call is highlighted (e.g. `+1h 30m`) |
+| 📱 **Crew view** | A clean, phone-friendly sheet. Split screen on desktop, tabs on mobile |
+| 🔗 **Share link** | One tap copies a link you can send on WhatsApp or SMS. It opens straight to the crew view |
+| 🖨️ **Print / Save PDF** | A print-ready layout of the sheet only |
+| 💾 **Auto-save** | Your work is saved in your browser, so you won't lose it |
+
+---
+
+## 🚀 Run it locally
+
+You need [Node.js](https://nodejs.org) (LTS version).
 
 ```bash
+# 1. Install the packages
 npm install
-npm run dev        # http://localhost:5173
-npm test           # Vitest unit tests
-npm run build      # type-check + production build into dist/
+
+# 2. Start the app
+npm run dev
 ```
 
-Deploy `dist/` to Vercel (framework preset: Vite). No environment variables needed.
+Then open **http://localhost:5173**.
 
-## What it does
+### Other commands
 
-- **Shoot day header**: title, date, location (Google Maps link in Crew View), general call time.
-- **Scenes**: add, inline edit, delete. Scene number, time, description, set note, cast tags. INT/EXT and DAWN/DAY/DUSK/NIGHT pills are read from the slugline.
-- **Paste scene list**: paste raw lines such as `8:30 AM | 14 | Confrontation on the dock`, see a live preview (invalid lines are flagged), then import.
-- **Cast**: add, edit, delete. Anyone whose call differs from general call is highlighted with a variance pill (`+1h 30m`).
-- **Crew View**: chronological scenes and cast on a paper-style card. Split screen on desktop, `Edit sheet / Crew view` tabs on mobile.
-- **Share link**: state is compressed with `lz-string` into `?s=`. Opening a link loads Crew View directly.
-- **Print / Save PDF**: `window.print()` with an `@media print` stylesheet that outputs only the sheet.
-- **Load sample / Clear** in the top bar.
+```bash
+npm test         # run the unit tests
+npm run build    # create the production build
+```
 
-## Architecture
+---
+
+## 🧭 How to use it
+
+1. **Fill in the shoot day:** title, date, location and General Call time.
+2. **Add scenes:** scene number, time and a short description. You can also tag the cast in each scene.
+3. **Add cast:** actor, character and call time.
+4. **Check the crew view:** this is what everyone will see on their phone.
+5. **Share it:** click **Copy link** and send it, or click **Print / PDF**.
+
+💡 **Tip:** use **Paste scene list** to add many scenes at once. For example:
+
+```
+07:00 - Sc 12A - EXT. FERRY TERMINAL - DAWN
+8:30 AM | 14 | Confrontation on the dock
+10:15 - Scene 15B - Chase through spice market
+```
+
+---
+
+## 🛠️ Built with
+
+- **React + Vite + TypeScript**
+- **Tailwind CSS**, for styling
+- **Framer Motion**, for smooth animations
+- **LZ-String**, to shrink the sheet into a shareable link
+- **Lucide**, for icons
+- **Vitest**, for unit tests
+
+---
+
+## 🧱 How it works
 
 ```
 src/
-├── types/callsheet.ts        ShootMeta, Scene, CastMember, CallSheetState
-├── utils/
-│   ├── timeUtils.ts          24h "HH:MM" storage, 12h display, sortByTime, variance
-│   ├── sceneParser.ts        plain-text scene parser + slugline tag extraction
-│   ├── shareCodec.ts         localStorage + LZ-String ?s= codec, state validation
-│   ├── sampleData.ts         realistic sample shoot (4 scenes, 3 cast)
-│   └── id.ts                 crypto.randomUUID with fallback
-├── utils/__tests__/          Vitest: sorting, time conversion, parser, codec
-├── components/               TopBar, ShootMetaForm, SceneManager, PasteScenesModal,
-│                             CastManager, CallSheetView, ui (shared primitives)
-└── App.tsx                   hydration, state, memoised sorting, responsive layout
+├── components/   Top bar, forms, scene and cast managers, crew sheet
+├── utils/        Time helpers, scene parser, share-link codec, sample data
+├── types/        TypeScript types
+└── App.tsx       App state, saving, layout
 ```
 
-**Data flow** is one-way: form input → `useState` → `useEffect` persists to `localStorage` (`callsheet_v1_data`) → `useMemo` selectors produce `sortedScenes` / `sortedCast` → editors and Crew View render those arrays.
+- **Times are stored as 24-hour `HH:MM`** (e.g. `14:30`) so sorting is always correct, and shown as 12-hour (`02:30 PM`).
+- **Data flows one way:** forms → state → auto-save to the browser → sorted lists → the crew sheet.
+- **On startup** the app loads, in this order: a shared link, then your saved draft, then a built-in sample shoot.
+- **Share links** compress the whole sheet into the URL (`?s=...`), so no server is needed.
 
-**Hydration order**: `?s=` (decoded, validated, opened in Crew View) → `localStorage` → sample shoot.
+---
 
-## Design decisions
+## 🎨 Design
 
-- **24h strings as the source of truth.** `"HH:MM"` from `<input type="time">` sorts reliably, with no timezone handling. Only the display layer converts to 12h.
-- **Non-destructive sorting.** Stored order is entry order; `sortByTime` always returns a new array.
-- **Validated share links.** Decoded URLs go through `sanitizeState`, which drops malformed rows instead of crashing.
-- **Shared links don't overwrite your draft.** While you only read a shared sheet, autosave is paused. Editing (or "Edit a copy") resumes it.
-- **Motion with purpose.** Rows glide to their chronological slot (`layout="position"`), the mobile tab indicator uses a shared `layoutId`, and the modal and toast use springs. `prefers-reduced-motion` is respected, and motion wrappers carry `print:!transform-none print:!opacity-100`, so printed output is static.
-- **Design system.** Slate workspace canvas on the editing side; warm paper card with an obsidian header and amber GENERAL CALL badge on the crew side. Inter for UI, JetBrains Mono with tabular numerals for times and scene numbers.
-- **Trade-offs.** Very large sheets make long share URLs (messaging apps may truncate past a few thousand characters). The parser is heuristic: it expects a time and a scene number in each line.
+- **Colours:** Pauly Jr. Pictures yellow (`#FED30C`) and ink black on a warm paper background
+- **Fonts:** Inter for text, JetBrains Mono for times and scene numbers so they line up neatly
+- **Motion:** items glide into their correct time slot, with scroll-in cards and a scroll progress bar
+- **Print:** animations are switched off, so printed pages are crisp and static
 
-## How AI tools were used
+---
 
-I used Claude to turn my architecture blueprint into a first implementation: project scaffolding, TypeScript types, the parser/codec utilities, components and Vitest cases. I wrote the blueprint, chose the stack and design direction, and set the requirements. I reviewed the generated code, ran the type-checker, tests and production build, and checked the parser against the blueprint's example inputs. Edits after generation were mine. I'd recommend reading `sceneParser.ts` and `shareCodec.ts` first when reviewing, since they hold the most logic.
+## 🌐 Deploy
+
+1. Push this project to GitHub.
+2. Import the repo on [Vercel](https://vercel.com). The Vite settings are detected automatically.
+3. Click **Deploy**.
+
+---
+
+## ✅ Tests
+
+Unit tests cover time sorting (including midnight), time conversion, the plain-text scene parser and the share-link encoding.
+
+```bash
+npm test
+```
+
+---
+
+Made by **Abhinav Rajesh** 🎥
