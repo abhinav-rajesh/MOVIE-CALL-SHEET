@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-canvas font-sans text-ink antialiased; }
+  :focus-visible { outline: 2px solid #0A0A0A; outline-offset: 2px; }
+}
+
+@layer utilities {
+  .num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .perforation {
+    background-image: radial-gradient(circle, #CBD5E1 1.2px, transparent 1.3px);
+    background-size: 10px 4px;
+    background-repeat: repeat-x;
+    background-position: center;
+    height: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@page { size: A4; margin: 12mm; }
+
+@media print {
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #sheet-card { break-inside: auto; }
+  #sheet-card li { break-inside: avoid; }
+}
