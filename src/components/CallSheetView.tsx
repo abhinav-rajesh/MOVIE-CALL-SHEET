@@ -29,10 +29,12 @@ export default function CallSheetView({ meta, scenes, cast }: Props) {
   const date = formatLongDate(meta.date)
 
   return (
-    <article id="sheet-card" aria-label="Crew call sheet"
-      className="mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-slate-300/70 bg-paper text-ink shadow-[0_12px_32px_-12px_rgba(15,23,42,0.25)] print:max-w-none print:rounded-none print:border-0 print:shadow-none">
+    <motion.article id="sheet-card" aria-label="Crew call sheet"
+      initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}
+      className="print:!transform-none print:!opacity-100 mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-slate-300/70 bg-paper text-ink shadow-[0_12px_32px_-12px_rgba(15,23,42,0.25)] print:max-w-none print:rounded-none print:border-0 print:shadow-none">
       <header className="bg-gold px-5 pb-5 pt-5 text-obsidian">
-        <img src={logo} alt="Pauly Jr. Pictures" className="mx-auto mb-4 h-24 w-auto" />
+        <motion.img src={logo} alt="Pauly Jr. Pictures" initial={{ opacity: 0, scale: 0.8, rotate: -4 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.15 }} className="mx-auto mb-4 h-24 w-auto print:!transform-none print:!opacity-100" />
         <p className="text-xs font-semibold text-obsidian/70">Call sheet</p>
         <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight">{meta.title || 'Untitled production'}</h1>
         <div className="mt-3 space-y-1 text-sm font-medium text-obsidian/85">
@@ -44,10 +46,11 @@ export default function CallSheetView({ meta, scenes, cast }: Props) {
             </p>
           )}
         </div>
-        <div className="mt-4 flex items-center justify-between rounded-xl bg-obsidian px-4 py-3 text-gold">
+        <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 0.35 }}
+          className="mt-4 flex items-center justify-between rounded-xl bg-obsidian px-4 py-3 text-gold print:!transform-none print:!opacity-100">
           <span className="text-sm font-extrabold tracking-wide">GENERAL CALL</span>
           <span className="num text-3xl font-bold leading-none">{formatTime12h(meta.generalCall)}</span>
-        </div>
+        </motion.div>
       </header>
 
       <div className="px-5 py-5">
@@ -102,6 +105,6 @@ export default function CallSheetView({ meta, scenes, cast }: Props) {
         </ul>
         {cast.length === 0 && <p className="py-4 text-sm text-slate-500">No cast listed.</p>}
       </div>
-    </article>
+    </motion.article>
   )
 }

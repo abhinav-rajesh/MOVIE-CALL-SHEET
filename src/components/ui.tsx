@@ -24,7 +24,10 @@ export function Btn({ variant = 'ghost', className = '', ...rest }: HTMLMotionPr
 
 export function Card({ title, icon, action, children }: { title: string; icon: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-hairline bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <motion.section
+      initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+      transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+      className="rounded-2xl border border-hairline bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] print:!transform-none print:!opacity-100">
       <header className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
         <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
           <span className="grid h-6 w-6 place-items-center rounded-md bg-gold text-obsidian">{icon}</span>
@@ -33,7 +36,7 @@ export function Card({ title, icon, action, children }: { title: string; icon: R
         {action}
       </header>
       <div className="p-4">{children}</div>
-    </section>
+    </motion.section>
   )
 }
 

@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { ArrowUp } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CallSheetView from './components/CallSheetView'
 import CastManager from './components/CastManager'
@@ -47,6 +48,9 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(init.shared ? 'crew' : 'edit')
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<number>()
+  const [showTop, setShowTop] = useState(false)
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, 'change', (v) => setShowTop(v > 500))
 
   // Don't overwrite the viewer's own saved draft while they are only reading a shared sheet.
   useEffect(() => {
@@ -126,6 +130,17 @@ export default function App() {
           <CallSheetView meta={state.shootMeta} scenes={sortedScenes} cast={sortedCast} />
         </section>
       </main>
+
+      <AnimatePresence>
+        {showTop && (
+          <motion.button key="top" aria-label="Back to top" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}
+            whileTap={{ scale: 0.92 }} transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="fixed bottom-6 right-4 z-40 grid h-11 w-11 place-items-center rounded-full bg-obsidian text-gold shadow-lg print:hidden">
+            <ArrowUp size={18} />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {toast && (
