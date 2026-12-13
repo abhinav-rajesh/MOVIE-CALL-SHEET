@@ -4,7 +4,7 @@
 
 No sign-in. No backend. Everything runs in your browser.
 
-🔗 **Live demo:** https://your-app.vercel.app
+🔗 **Live demo:** [https://your-app.vercel.app](https://movie-call-sheet.vercel.app/)
 
 ---
 
